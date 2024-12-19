@@ -1,56 +1,80 @@
 package com.example.showcaseapplication
 
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.example.showcaseapplication.ui.theme.ShowcaseApplicationTheme
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.runBlocking
 
-// TODO: Stwórz nową aktywność, która będzie odbierać implicit intent zdefiniowany poniżej w funkcji shareData
-// Zmodyfikuj w odpowiedni sposób AndroidManifest
-// Dodaj logikę, która będzie odpowiadać za odczytanie danych z intentu
-// Wypisz za pomocą Toasta otrzymany tekst
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
-            ShowcaseApplicationTheme {
-                DataSharingButton()
-            }
+            ShowcaseApplicationTheme { SearchApp(SearchViewModel()) }
         }
     }
 }
 
 @Composable
-fun DataSharingButton() {
+fun SearchApp(viewModel: SearchViewModel) {
+    val searchResults = viewModel.searchResults
     val context = LocalContext.current
-    Box(modifier = Modifier.fillMaxSize()) {
-        Button(onClick = {
-            shareData(context)
-        }, modifier = Modifier.align(Alignment.Center)) {
-            Text(
-                text = "Click me to send the data!",
-            )
+    var query by remember { mutableStateOf("") }
+
+    viewModel.errorMessage.let { message ->
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    }
+
+    // TODO: Zmodyfikuj w taki sposób, żeby nie blokować wątku
+    runBlocking {
+        snapshotFlow { query }.collectLatest {
+            viewModel.validateAndSearch(it)
         }
     }
-}
 
-private fun shareData(context: Context) {
-    val shareIntent = Intent().apply {
-        action = Intent.ACTION_SEND
-        putExtra(Intent.EXTRA_TEXT, "Check out this awesome data from my app!")
-        type = "text/plain"
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .padding(top = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        TextField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = { Text("Enter search query") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+            items(searchResults) { item ->
+                Text(
+                    item,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(8.dp)
+                )
+            }
+        }
     }
-    context.startActivity(Intent.createChooser(shareIntent, "Share text via"))
 }
