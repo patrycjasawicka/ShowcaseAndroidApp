@@ -1,34 +1,52 @@
 package com.example.showcaseapplication
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.showcaseapplication.retrofit.ApiService
+import com.example.showcaseapplication.retrofit.RetrofitInstance
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class SearchViewModel : ViewModel() {
-    // TODO: Zmodyfikuj przykład w taki sposób, żeby wykorzystać StateFlow i SharedFlow
-    private var _searchQuery = ""
-    private var _searchResults = emptyList<String>()
-    val searchResults = _searchResults
+    private val apiService = RetrofitInstance.createService(ApiService::class.java)
 
-    private var _errorMessage = ""
-    val errorMessage = _errorMessage
+    private val _searchQuery = MutableStateFlow("")
 
-    private val allItems = listOf("Apple", "Banana", "Cherry", "Date", "Elderberry", "Fig", "Grape")
+    private val _errorMessage = MutableSharedFlow<String>()
+    val errorMessage: SharedFlow<String> = _errorMessage
 
-    init {
-        _searchQuery
-            .let { query ->
-                if (query.isNotBlank()) {
-                    val results = allItems.filter { it.contains(query, ignoreCase = true) }
-                    _searchResults = results
-                } else {
-                    _searchResults = emptyList()
-                }
-            }
+    private val allItems: Flow<List<String>> = flow { emit(apiService.getUsers()) }
+        .map { it.data.map { user -> user.firstName } }
+
+    val searchResults: StateFlow<List<String>> = allItems.combine(_searchQuery) { items, query ->
+        Pair(items, query)
     }
+        .map {
+            if(it.second.isNotBlank()) it else Pair(emptyList(), it.second)
+        }
+        .map { (items, query) ->
+            items.filter { name -> name.contains(query, ignoreCase = true) }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000L),
+            initialValue = emptyList()
+        )
 
     fun validateAndSearch(query: String) {
-        if (query.isEmpty()) {
-            _errorMessage = "Search query cannot be empty"
+        viewModelScope.launch {
+            if (query.isEmpty()) {
+                _errorMessage.emit("Search query cannot be empty")
+            }
+            _searchQuery.value = query
         }
-        _searchQuery = query
     }
 }

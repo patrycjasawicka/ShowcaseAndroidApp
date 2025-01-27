@@ -15,6 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.showcaseapplication.ui.theme.ShowcaseApplicationTheme
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,16 +39,17 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun SearchApp(viewModel: SearchViewModel) {
-    val searchResults = viewModel.searchResults
+    val searchResults by viewModel.searchResults.collectAsState()
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
 
-    viewModel.errorMessage.let { message ->
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    LaunchedEffect(Unit) {
+        viewModel.errorMessage.collect { message ->
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
     }
 
-    // TODO: Zmodyfikuj w taki sposób, żeby nie blokować wątku
-    runBlocking {
+    LaunchedEffect(Unit) {
         snapshotFlow { query }.collectLatest {
             viewModel.validateAndSearch(it)
         }
