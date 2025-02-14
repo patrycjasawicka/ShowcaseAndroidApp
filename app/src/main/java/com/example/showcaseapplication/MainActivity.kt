@@ -5,16 +5,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import com.example.showcaseapplication.ui.theme.ShowcaseApplicationTheme
-import com.example.showcaseapplication.ui.views.App
+import com.example.showcaseapplication.ui.views.NotesApp
 
 class MainActivity : ComponentActivity() {
-    private val viewModel: SearchViewModel by viewModels()
+    private val viewModel: NotesViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             ShowcaseApplicationTheme {
-                App(viewModel)
+                NotesApp(viewModel)
             }
         }
     }
