@@ -22,7 +22,16 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         AppDatabase::class.java, DATABASE_NAME
     ).build()
 
-    // TODO: Dodaj StateFlow, które będzie pobierać i przechowywać listę notatek
+    val notes: StateFlow<List<NoteEntity>> = db.notesDao().getAll()
+        .flowOn(Dispatchers.IO)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(3000),
+            initialValue = emptyList()
+        )
+
+    // TODO: Wykorzystaj colorsProvider do przypisania koloru
+    private val colorsProvider = ColorsProvider()
 
     fun addNote(text: String, icon: Int) {
         val timestamp = SimpleDateFormat("HH:mm:ss dd/MM/yyyy", Locale.getDefault()).format(Date())

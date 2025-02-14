@@ -2,10 +2,14 @@ package com.example.showcaseapplication.database
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface NotesDao {
-    // TODO: Dodaj funkcję, która będzie pobierała dane o notatkach z bazy
+    @Query("SELECT * FROM noteentity")
+    fun getAll(): Flow<List<NoteEntity>>
+
 
     @Insert
     fun insert(vararg users: NoteEntity)

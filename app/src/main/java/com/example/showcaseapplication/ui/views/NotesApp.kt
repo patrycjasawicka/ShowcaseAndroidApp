@@ -30,8 +30,7 @@ import com.example.showcaseapplication.ui.Constants
 fun NotesApp(viewModel: NotesViewModel) {
     var text by remember { mutableStateOf("") }
     var selectedIcon by remember { mutableIntStateOf(Constants.noteIcons[0]) }
-    // TODO: Pobierz notatki z view modelu
-    val notes by remember { mutableStateOf(emptyList<NoteEntity>()) }
+    val notes by viewModel.notes.collectAsState()
 
     Column(modifier = Modifier.padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
