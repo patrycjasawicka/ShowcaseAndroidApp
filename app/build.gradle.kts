@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.apollo)
 }
 
 android {
@@ -51,6 +52,12 @@ android {
     }
 }
 
+apollo {
+    service("service") {
+        packageName.set("com.example.showcaseapplication")
+    }
+}
+
 dependencies {
 
     implementation(libs.androidx.core.ktx)
@@ -62,12 +69,7 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
 
-    implementation(libs.retrofit)
-    implementation(libs.converter.moshi)
-    implementation(libs.squareup.moshi.kotlin)
-    ksp(libs.moshi.kotlin.codegen)
-    implementation(libs.logging.interceptor)
-    implementation(libs.okhttp)
+    implementation(libs.apollo.runtime)
 
     testImplementation(libs.junit)
 
