@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+option java_package = "com.example.showcaseapplication";
+option java_multiple_files = true;
+
+message DeviceMetadata {
+  string timestamp = 1;
+  string device_model = 2;
+  string android_version = 3;
+}
