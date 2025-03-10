@@ -1,5 +1,6 @@
 package com.example.showcaseapplication.ui.views
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,9 +11,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,21 +26,72 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.showcaseapplication.NotesViewModel
-import com.example.showcaseapplication.database.NoteEntity
+import com.example.showcaseapplication.database.CategoryEntity
 import com.example.showcaseapplication.ui.Constants
 
 @Composable
 fun NotesApp(viewModel: NotesViewModel) {
-    var text by remember { mutableStateOf("") }
+    var notesText by remember { mutableStateOf("") }
+    var categoryText by remember { mutableStateOf("") }
     var selectedIcon by remember { mutableIntStateOf(Constants.noteIcons[0]) }
-    // TODO: Pobierz notatki z view modelu
-    val notes by remember { mutableStateOf(emptyList<NoteEntity>()) }
+    var selectedCategoryId by remember { mutableStateOf<Int?>(null) }
+
+    val categoriesWithNotes by viewModel.categoriesWithNotes.collectAsState()
+    val categories by viewModel.categories.collectAsState(initial = emptyList())
 
     Column(modifier = Modifier.padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextField(
-                value = text,
-                onValueChange = { text = it },
+                value = categoryText,
+                onValueChange = { categoryText = it },
+                label = { Text("Enter category") },
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = {
+                if (categoryText.isNotBlank()) {
+                    viewModel.addCategory(categoryText)
+                    categoryText = ""
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Add Category")
+        }
+
+        var expanded by remember { mutableStateOf(false) }
+        Box {
+            Button(onClick = { expanded = true }) {
+
+                Text(selectedCategoryId?.let { id ->
+                    selectedCategoryName(categories, id)?.let { name ->
+                        "Selected category: $name"
+                    } ?: "Select Category"
+                } ?: "Select Category")
+            }
+
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                categories.forEach { category ->
+                    DropdownMenuItem(
+                        text = { Text(category.name) },
+                        onClick = {
+                            selectedCategoryId = category.categoryId
+                            expanded = false
+                            viewModel.selectCategory(category.categoryId)
+                        }
+                    )
+                }
+            }
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextField(
+                value = notesText,
+                onValueChange = { notesText = it },
                 label = { Text("Enter note") },
                 modifier = Modifier.weight(1f)
             )
@@ -50,22 +105,32 @@ fun NotesApp(viewModel: NotesViewModel) {
 
         Button(
             onClick = {
-                if (text.isNotBlank()) {
-                    viewModel.addNote(text, selectedIcon)
-                    text = ""
+                if (notesText.isNotBlank() && selectedCategoryId != null) {
+                    viewModel.addNote(notesText, selectedIcon, selectedCategoryId!!)
+                    notesText = ""
                 }
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enabled = selectedCategoryId != null
         ) {
             Text("Add Note")
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        LazyColumn {
-            items(notes) { note ->
-                NoteItem(note)
+        categoriesWithNotes?.let {
+            Text("Notes from category: ${it.category.name}")
+            LazyColumn {
+                items(it.notes) { note ->
+                    NoteItem(note)
+                }
             }
         }
+
     }
 }
+
+private fun selectedCategoryName(
+    categories: List<CategoryEntity>,
+    id: Int
+) = categories.find { it.categoryId == id }?.name

@@ -5,8 +5,19 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import com.example.showcaseapplication.database.AppDatabase
+import com.example.showcaseapplication.database.CategoryEntity
+import com.example.showcaseapplication.database.CategoryWithNotes
 import com.example.showcaseapplication.database.NoteEntity
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -18,12 +29,52 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         AppDatabase::class.java, DATABASE_NAME
     ).build()
 
-    // TODO: Dodaj StateFlow, które będzie pobierać i przechowywać listę notatek
+    val categories: StateFlow<List<CategoryEntity>> = db.categoryDao().getAll()
+        .flowOn(Dispatchers.IO)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(3000),
+            initialValue = emptyList()
+        )
 
-    fun addNote(text: String, icon: Int) {
+    private val _selectedCategory: MutableSharedFlow<Int?> = MutableSharedFlow()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val categoriesWithNotes: StateFlow<CategoryWithNotes?> = _selectedCategory
+        .filterNotNull()
+        .flatMapLatest {
+            db.notesDao().getCategoryWithNotes(it)
+        }.flowOn(Dispatchers.IO)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(3000),
+            initialValue = null
+        )
+
+
+    fun addNote(text: String, icon: Int, categoryId: Int) {
         val timestamp = SimpleDateFormat("HH:mm:ss dd/MM/yyyy", Locale.getDefault()).format(Date())
         viewModelScope.launch(Dispatchers.IO) {
-            db.notesDao().insert(NoteEntity(timestamp = timestamp, text = text, icon = icon))
+            db.notesDao().insertNote(
+                NoteEntity(
+                    timestamp = timestamp,
+                    text = text,
+                    icon = icon,
+                    categoryId = categoryId
+                )
+            )
+        }
+    }
+
+    fun addCategory(name: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            db.categoryDao().insertCategory(CategoryEntity(name = name))
+        }
+    }
+
+    fun selectCategory(categoryId: Int) {
+        viewModelScope.launch {
+            _selectedCategory.emit(categoryId)
         }
     }
 
