@@ -5,9 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import com.example.showcaseapplication.database.AppDatabase
-import com.example.showcaseapplication.database.CategoryEntity
-import com.example.showcaseapplication.database.CategoryWithNotes
-import com.example.showcaseapplication.database.NoteEntity
+import com.example.showcaseapplication.database.entities.CategoryEntity
+import com.example.showcaseapplication.database.entities.CategoryWithNotes
+import com.example.showcaseapplication.database.entities.NoteEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -40,10 +39,12 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     private val _selectedCategory: MutableSharedFlow<Int?> = MutableSharedFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val categoriesWithNotes: StateFlow<CategoryWithNotes?> = _selectedCategory
+    // TODO: Zmień typ obiektu
+    val categoriesWithNotes: StateFlow<List<NoteEntity>?> = _selectedCategory
         .filterNotNull()
         .flatMapLatest {
-            db.notesDao().getCategoryWithNotes(it)
+            // TODO: Zmień wywoływaną funkcję
+            db.notesDao().getAll()
         }.flowOn(Dispatchers.IO)
         .stateIn(
             scope = viewModelScope,

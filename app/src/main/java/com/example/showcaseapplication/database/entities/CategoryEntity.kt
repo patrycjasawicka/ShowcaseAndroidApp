@@ -1,4 +1,4 @@
-package com.example.showcaseapplication.database
+package com.example.showcaseapplication.database.entities
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

@@ -26,7 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.showcaseapplication.NotesViewModel
-import com.example.showcaseapplication.database.CategoryEntity
+import com.example.showcaseapplication.database.entities.CategoryEntity
 import com.example.showcaseapplication.ui.Constants
 
 @Composable
@@ -119,9 +119,8 @@ fun NotesApp(viewModel: NotesViewModel) {
         Spacer(modifier = Modifier.height(16.dp))
 
         categoriesWithNotes?.let {
-            Text("Notes from category: ${it.category.name}")
             LazyColumn {
-                items(it.notes) { note ->
+                items(it) { note ->
                     NoteItem(note)
                 }
             }
