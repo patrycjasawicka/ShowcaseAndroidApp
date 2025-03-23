@@ -7,14 +7,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.showcaseapplication.SearchViewModel
 
 @Composable
 fun AppContent(viewModel: SearchViewModel) {
+    val timeStamp by viewModel.currentTimestampFlow.collectAsState("")
 
-    // TODO: pobierz aktualny timestamp wykorzystując viewmodel
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -23,7 +25,7 @@ fun AppContent(viewModel: SearchViewModel) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "",
+            text = timeStamp,
             modifier = Modifier.fillMaxWidth()
         )
     }

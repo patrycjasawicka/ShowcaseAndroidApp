@@ -7,10 +7,14 @@ import com.example.showcaseapplication.datastore.PreferencesDataStoreManager
 import com.example.showcaseapplication.datastore.TimestampDataStore
 import kotlinx.coroutines.launch
 
-class SearchViewModel(application: Application) : AndroidViewModel(application) {
-    // TODO: Dodaj logikę pobierającą dane z datastora
+// TODO: Wykorzystaj bibliotekę Hilt do wstrzyknięcia klasy dataStore
+class SearchViewModel (
+    application: Application,
+) : AndroidViewModel(application) {
     private val dataStore =
         TimestampDataStore(PreferencesDataStoreManager.getInstance(application.applicationContext))
+
+    val currentTimestampFlow = dataStore.getTimestamp()
 
     fun saveTimeStamp() {
         viewModelScope.launch {
