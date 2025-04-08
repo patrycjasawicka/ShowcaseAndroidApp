@@ -1,4 +1,4 @@
-package com.example.showcaseapplication.retrofit.model
+package com.example.showcaseapplication.data.retrofit.model
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
