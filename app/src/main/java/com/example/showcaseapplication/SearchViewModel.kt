@@ -3,22 +3,25 @@ package com.example.showcaseapplication
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.showcaseapplication.datastore.PreferencesDataStoreManager
+import com.example.showcaseapplication.datastore.DeviceModelDataStore
 import com.example.showcaseapplication.datastore.TimestampDataStore
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-// TODO: Wykorzystaj bibliotekę Hilt do wstrzyknięcia klasy dataStore
-class SearchViewModel (
+@HiltViewModel
+class SearchViewModel @Inject constructor(
     application: Application,
+    private val timestampDataStore: TimestampDataStore,
+    private val deviceModelDataStore: DeviceModelDataStore
 ) : AndroidViewModel(application) {
-    private val dataStore =
-        TimestampDataStore(PreferencesDataStoreManager.getInstance(application.applicationContext))
+    val currentTimestampFlow = timestampDataStore.getTimestamp()
+    val currentDeviceModelFlow = deviceModelDataStore.getDeviceModel()
 
-    val currentTimestampFlow = dataStore.getTimestamp()
-
-    fun saveTimeStamp() {
+    fun saveData() {
         viewModelScope.launch {
-            dataStore.saveTimeStamp()
+            timestampDataStore.saveTimeStamp()
+            deviceModelDataStore.saveDeviceModel()
         }
     }
 }

@@ -16,6 +16,7 @@ import com.example.showcaseapplication.SearchViewModel
 @Composable
 fun AppContent(viewModel: SearchViewModel) {
     val timeStamp by viewModel.currentTimestampFlow.collectAsState("")
+    val deviceModel by viewModel.currentDeviceModelFlow.collectAsState("")
 
     Column(
         modifier = Modifier
@@ -26,6 +27,10 @@ fun AppContent(viewModel: SearchViewModel) {
     ) {
         Text(
             text = timeStamp,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            text = deviceModel,
             modifier = Modifier.fillMaxWidth()
         )
     }

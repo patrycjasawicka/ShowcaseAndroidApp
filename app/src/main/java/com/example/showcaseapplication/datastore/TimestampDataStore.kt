@@ -22,6 +22,6 @@ class TimestampDataStore @Inject constructor(private val dataStore: DataStore<Pr
         }
 
     companion object {
-        const val LAUNCH_TIME_KEY = "launch_time"
+        const val LAUNCH_TIME_KEY = "key"
     }
 }

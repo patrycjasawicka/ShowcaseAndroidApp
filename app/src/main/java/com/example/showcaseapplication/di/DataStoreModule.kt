@@ -2,10 +2,9 @@ package com.example.showcaseapplication.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.dataStoreFile
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.preferencesDataStore
-import com.example.showcaseapplication.datastore.PreferencesDataStoreManager
-import com.example.showcaseapplication.datastore.TimestampDataStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,16 +15,15 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DataStoreModule {
-    private const val DATASTORE_NAME = "dataStore"
-    private val Context.dataStore by preferencesDataStore(name = DATASTORE_NAME)
+    private const val TIMESTAMP_DATASTORE_NAME = "timestamp_dataStore.preferences_pb"
 
     @Provides
     @Singleton
-    fun provideDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
-        context.dataStore
+    fun provideTimeStampDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create {
+            context.dataStoreFile(TIMESTAMP_DATASTORE_NAME)
+        }
 
-    @Provides
-    @Singleton
-    fun provideTimestampDataStore(dataStore: DataStore<Preferences>): TimestampDataStore =
-        TimestampDataStore(dataStore)
+    // TODO: Dodaj funkcję provide dla DataStora, który będzie wykorzystany w DeviceModelDataStore
+    // Poszukaj w jaki sposób dostarczyć dwa różne obiekty tego samego typu
 }
