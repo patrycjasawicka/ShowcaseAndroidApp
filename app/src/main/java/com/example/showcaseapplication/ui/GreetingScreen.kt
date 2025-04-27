@@ -13,6 +13,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,12 +24,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.example.showcaseapplication.GreetingViewModel
 import com.example.showcaseapplication.R
 import com.example.showcaseapplication.navigation.NavigationItem
 
 @Composable
-fun GreetingScreen(navController: NavHostController) {
-    var text by remember { mutableStateOf("") }
+fun GreetingScreen(navController: NavHostController, viewModel: GreetingViewModel) {
+    val counterValue by viewModel.getCounterValue().collectAsState(0)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -36,22 +38,16 @@ fun GreetingScreen(navController: NavHostController) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = "Enter the text you want to pass to the next screen", color = Color.Black)
+        Text(text = "Current counter value: $counterValue", color = Color.Black)
+
+        Button(onClick = { viewModel.increaseCounter() }) {
+            Text(text = "+")
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        TextField(
-            value = text,
-            onValueChange = { text = it },
-            label = { Text("Enter text") },
-            placeholder = { Text("Type something...") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Button(onClick = { navController.navigate(NavigationItem.Second.getRoute(text)) }) {
-            Text(text = "Click Me")
+        Button(onClick = { navController.navigate(NavigationItem.Second.route) }) {
+            Text(text = "Go to second screen")
         }
 
         Spacer(modifier = Modifier.height(16.dp))
