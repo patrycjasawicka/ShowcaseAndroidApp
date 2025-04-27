@@ -1,7 +1,6 @@
 package com.example.showcaseapplication
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.showcaseapplication.datastore.DeviceModelDataStore
 import com.example.showcaseapplication.datastore.TimestampDataStore
@@ -11,12 +10,11 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    application: Application,
     private val timestampDataStore: TimestampDataStore,
     private val deviceModelDataStore: DeviceModelDataStore
-) : AndroidViewModel(application) {
-    val currentTimestampFlow = timestampDataStore.getTimestamp()
-    val currentDeviceModelFlow = deviceModelDataStore.getDeviceModel()
+) : ViewModel() {
+    fun getCurrentTimestampFlow() = timestampDataStore.getTimestamp()
+    fun getCurrentDeviceModelFlow() = deviceModelDataStore.getDeviceModel()
 
     fun saveData() {
         viewModelScope.launch {

@@ -15,8 +15,8 @@ import com.example.showcaseapplication.SearchViewModel
 
 @Composable
 fun AppContent(viewModel: SearchViewModel) {
-    val timeStamp by viewModel.currentTimestampFlow.collectAsState("")
-    val deviceModel by viewModel.currentDeviceModelFlow.collectAsState("")
+    val timeStamp by viewModel.getCurrentTimestampFlow().collectAsState("")
+    val deviceModel by viewModel.getCurrentDeviceModelFlow().collectAsState("")
 
     Column(
         modifier = Modifier
