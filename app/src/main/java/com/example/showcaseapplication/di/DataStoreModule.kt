@@ -24,6 +24,4 @@ object DataStoreModule {
             context.dataStoreFile(TIMESTAMP_DATASTORE_NAME)
         }
 
-    // TODO: Dodaj funkcję provide dla DataStora, który będzie wykorzystany w DeviceModelDataStore
-    // Poszukaj w jaki sposób dostarczyć dwa różne obiekty tego samego typu
 }
